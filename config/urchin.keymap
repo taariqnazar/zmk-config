@@ -1,0 +1,183 @@
+/*
+ * Urchin keymap (34 keys), ported from the TOTEM keymap (38 keys) on the master branch.
+ *
+ * What changed in the port:
+ *   - The two outer pinky keys do not exist here (ESC and \ on the TOTEM).
+ *     ESC is still on the Q+W combo, \ is still on the SYM layer.
+ *   - Two thumb keys per side instead of three:
+ *       left:  NAV/TAB, SPACE      right: ENTER, SYM/BACKSPACE
+ *     Backspace took over the tap of the SYM thumb (was ESC); sticky shift is gone.
+ *   - SYM layer, bottom row: "]" and "|" replace what looked like two typos
+ *     (a second ")" and a key-toggle on "|").
+ *   - ADJ layer: a STUDIO unlock key on the left middle finger, home row.
+ */
+
+#include <behaviors.dtsi>
+#include <dt-bindings/zmk/bt.h>
+#include <dt-bindings/zmk/keys.h>
+#include <dt-bindings/zmk/outputs.h>
+
+#define BASE 0
+#define SYM  1
+#define NAV  2
+#define ADJ  3
+
+&mt {
+    quick-tap-ms = <100>;
+    // same behaviour as the TOTEM keymap's "global-quick-tap", which is deprecated
+    require-prior-idle-ms = <100>;
+    flavor = "tap-preferred";
+    tapping-term-ms = <170>;
+};
+
+// Tap, then tap-and-hold within 200 ms, repeats the tap key (auto-repeat for backspace)
+&lt {
+    quick-tap-ms = <200>;
+};
+
+/ {
+    combos {
+        compatible = "zmk,combos";
+
+        // Key positions: 0-9 top row, 10-19 home row, 20-29 bottom row, 30-33 thumbs
+
+        combo_esc {
+            timeout-ms = <50>;
+            key-positions = <0 1>;
+            bindings = <&kp ESC>;
+        };
+
+        combo_tvp {
+            timeout-ms = <100>;
+            key-positions = <11 12 13>;
+            bindings = <&tog 0>;
+        };
+
+        CAPS_WORD {
+            bindings = <&caps_word>;
+            key-positions = <17 12>;
+        };
+    };
+
+    macros {
+        gif: gif {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            bindings =
+                <&macro_press>,
+                <&kp LSHFT>,
+                <&macro_tap>,
+                <&kp N2>,
+                <&macro_release>,
+                <&kp LSHFT>,
+                <&macro_tap>,
+                <&kp G &kp I &kp F>;
+        };
+    };
+
+    keymap {
+        compatible = "zmk,keymap";
+
+        base_layer {
+            display-name = "BASE";
+
+            // ┏━━━━━━━┳━━━━━━━┳━━━━━━━┳━━━━━━━┳━━━━━━━┓   ┏━━━━━━━┳━━━━━━━┳━━━━━━━┳━━━━━━━┳━━━━━━━┓
+            // ┃   Q   ┃   W   ┃   E   ┃   R   ┃   T   ┃   ┃   Y   ┃   U   ┃   I   ┃   O   ┃   P   ┃
+            // ┣━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━━┫   ┣━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━━┫
+            // ┃ A/GUI ┃ S/CTL ┃ D/SFT ┃ F/ALT ┃   G   ┃   ┃   H   ┃ J/ALT ┃ K/SFT ┃ L/CTL ┃ :/GUI ┃
+            // ┣━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━━┫   ┣━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━━┫
+            // ┃   Z   ┃   X   ┃   C   ┃   V   ┃   B   ┃   ┃   N   ┃   M   ┃   ,   ┃   .   ┃   /   ┃
+            // ┗━━━━━━━┻━━━━━━━┻━━━━━━━╋━━━━━━━╋━━━━━━━┫   ┣━━━━━━━╋━━━━━━━╋━━━━━━━┻━━━━━━━┻━━━━━━━┛
+            //                         ┃NAV/TAB┃ SPACE ┃   ┃ ENTER ┃SYM/BSP┃
+            //                         ┗━━━━━━━┻━━━━━━━┛   ┗━━━━━━━┻━━━━━━━┛
+
+            bindings = <
+&kp Q           &kp W               &kp E             &kp R           &kp T        &kp Y    &kp U            &kp I              &kp O        &kp P
+&mt LEFT_GUI A  &mt LEFT_CONTROL S  &mt LEFT_SHIFT D  &mt LEFT_ALT F  &kp G        &kp H    &mt RIGHT_ALT J  &mt RIGHT_SHIFT K  &mt RCTRL L  &mt RIGHT_GUI COLON
+&kp Z           &kp X               &kp C             &kp V           &kp B        &kp N    &kp M            &kp COMMA          &kp DOT      &kp FSLH
+                                                      &lt NAV TAB     &kp SPACE    &kp RET  &lt SYM BSPC
+            >;
+        };
+
+        sym_layer {
+            display-name = "SYM";
+
+            // ┏━━━━━━━┳━━━━━━━┳━━━━━━━┳━━━━━━━┳━━━━━━━┓   ┏━━━━━━━┳━━━━━━━┳━━━━━━━┳━━━━━━━┳━━━━━━━┓
+            // ┃   ~   ┃   ^   ┃   {   ┃   }   ┃   %   ┃   ┃   &   ┃   +   ┃   '   ┃   `   ┃   @   ┃
+            // ┣━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━━┫   ┣━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━━┫
+            // ┃   $   ┃   _   ┃   (   ┃   )   ┃   =   ┃   ┃   *   ┃   \   ┃   "   ┃   ;   ┃   !   ┃
+            // ┣━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━━┫   ┣━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━━┫
+            // ┃   <   ┃   >   ┃   [   ┃   ]   ┃   |   ┃   ┃   #   ┃   -   ┃   ?   ┃   /   ┃   .   ┃
+            // ┗━━━━━━━┻━━━━━━━┻━━━━━━━╋━━━━━━━╋━━━━━━━┫   ┣━━━━━━━╋━━━━━━━╋━━━━━━━┻━━━━━━━┻━━━━━━━┛
+            //                         ┃  GIF  ┃       ┃   ┃       ┃       ┃
+            //                         ┗━━━━━━━┻━━━━━━━┛   ┗━━━━━━━┻━━━━━━━┛
+
+            bindings = <
+&kp TILDE      &kp CARET         &kp LEFT_BRACE        &kp RIGHT_BRACE        &kp PRCNT    &kp AMPERSAND  &kp PLUS       &kp APOSTROPHE     &kp GRAVE      &kp AT_SIGN
+&kp DOLLAR     &kp UNDERSCORE    &kp LEFT_PARENTHESIS  &kp RIGHT_PARENTHESIS  &kp EQUAL    &kp ASTERISK   &kp BACKSLASH  &kp DOUBLE_QUOTES  &kp SEMICOLON  &kp EXCLAMATION
+&kp LESS_THAN  &kp GREATER_THAN  &kp LEFT_BRACKET      &kp RIGHT_BRACKET      &kp PIPE     &kp HASH       &kp MINUS      &kp QUESTION       &kp SLASH      &kp DOT
+                                                       &gif                   &trans       &trans         &trans
+            >;
+        };
+
+        nav_layer {
+            display-name = "NAV";
+
+            // ┏━━━━━━━┳━━━━━━━┳━━━━━━━┳━━━━━━━┳━━━━━━━┓   ┏━━━━━━━┳━━━━━━━┳━━━━━━━┳━━━━━━━┳━━━━━━━┓
+            // ┃ PRSCR ┃       ┃  UP   ┃ PG UP ┃ HOME  ┃   ┃       ┃   7   ┃   8   ┃   9   ┃       ┃
+            // ┣━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━━┫   ┣━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━━┫
+            // ┃ CAPS  ┃ LEFT  ┃ DOWN  ┃ RIGHT ┃  DEL  ┃   ┃   ,   ┃   4   ┃   5   ┃   6   ┃   0   ┃
+            // ┣━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━━┫   ┣━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━━┫
+            // ┃       ┃ COPY  ┃ PASTE ┃ PG DN ┃  END  ┃   ┃   .   ┃   1   ┃   2   ┃   3   ┃       ┃
+            // ┗━━━━━━━┻━━━━━━━┻━━━━━━━╋━━━━━━━╋━━━━━━━┫   ┣━━━━━━━╋━━━━━━━╋━━━━━━━┻━━━━━━━┻━━━━━━━┛
+            //                         ┃       ┃       ┃   ┃       ┃       ┃
+            //                         ┗━━━━━━━┻━━━━━━━┛   ┗━━━━━━━┻━━━━━━━┛
+
+            bindings = <
+&kp PRINTSCREEN  &trans      &kp UP       &kp PAGE_UP  &kp HOME      &trans      &kp N7  &kp N8  &kp N9  &trans
+&kp CAPS         &kp LEFT    &kp DOWN     &kp RIGHT    &kp DELETE    &kp COMMA   &kp N4  &kp N5  &kp N6  &kp N0
+&trans           &kp K_COPY  &kp K_PASTE  &kp PG_DN    &kp END       &kp PERIOD  &kp N1  &kp N2  &kp N3  &trans
+                                          &trans       &trans        &trans      &trans
+            >;
+        };
+
+        adjust_layer {
+            display-name = "ADJ";
+
+            // Active while NAV and SYM are both held (see conditional_layers below).
+            // RESET and BOOT act on the half they are pressed on.
+            // STUDIO unlocks ZMK Studio (new on this keyboard; without it Studio stays locked).
+            //
+            // ┏━━━━━━━┳━━━━━━━┳━━━━━━━┳━━━━━━━┳━━━━━━━┓   ┏━━━━━━━┳━━━━━━━┳━━━━━━━┳━━━━━━━┳━━━━━━━┓
+            // ┃ RESET ┃BT CLR ┃OUT TOG┃ BT 0  ┃ VOL+  ┃   ┃ NEXT  ┃  F7   ┃  F8   ┃  F9   ┃  F12  ┃
+            // ┣━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━━┫   ┣━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━━┫
+            // ┃ BOOT  ┃BT NEXT┃STUDIO ┃ BT 1  ┃ VOL-  ┃   ┃ PREV  ┃  F4   ┃  F5   ┃  F6   ┃  F11  ┃
+            // ┣━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━━┫   ┣━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━━╋━━━━━━━┫
+            // ┃       ┃BT PREV┃       ┃ BT 2  ┃ MUTE  ┃   ┃ PLAY  ┃  F1   ┃  F2   ┃  F3   ┃  F10  ┃
+            // ┗━━━━━━━┻━━━━━━━┻━━━━━━━╋━━━━━━━╋━━━━━━━┫   ┣━━━━━━━╋━━━━━━━╋━━━━━━━┻━━━━━━━┻━━━━━━━┛
+            //                         ┃       ┃       ┃   ┃       ┃       ┃
+            //                         ┗━━━━━━━┻━━━━━━━┛   ┗━━━━━━━┻━━━━━━━┛
+
+            bindings = <
+&sys_reset   &bt BT_CLR  &out OUT_TOG    &bt BT_SEL 0  &kp C_VOLUME_UP      &kp C_NEXT        &kp F7  &kp F8  &kp F9  &kp F12
+&bootloader  &bt BT_NXT  &studio_unlock  &bt BT_SEL 1  &kp C_VOLUME_DOWN    &kp C_PREV        &kp F4  &kp F5  &kp F6  &kp F11
+&trans       &bt BT_PRV  &trans          &bt BT_SEL 2  &kp K_MUTE           &kp C_PLAY_PAUSE  &kp F1  &kp F2  &kp F3  &kp F10
+                                         &trans        &trans               &trans            &trans
+            >;
+        };
+    };
+
+    conditional_layers {
+        compatible = "zmk,conditional-layers";
+
+        CONDITIONAL {
+            if-layers = <0>;
+            then-layer = <0>;
+        };
+
+        ADJUSTMENT_LAYER {
+            if-layers = <1 2>;
+            then-layer = <3>;
+        };
+    };
+};

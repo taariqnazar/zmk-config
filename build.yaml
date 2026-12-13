@@ -1,11 +1,31 @@
+# Urchin with a dongle.
+# The dongle is the split central (it talks to the computer over USB or Bluetooth);
+# both keyboard halves are peripherals that only talk to the dongle.
+---
 include:
-  - board: xiao_ble//zmk
-    shield: totem_left
-  - board: xiao_ble//zmk
-    shield: totem_right
-  - board: xiao_ble//zmk
-    shield: totem_dongle
+  - board: nice_nano//zmk
+    shield: urchin_left
+    artifact-name: urchin_left
+  - board: nice_nano//zmk
+    shield: urchin_right
+    artifact-name: urchin_right
+
+  # Dongle. Two builds, one per controller type: flash the one that matches
+  # your dongle board and delete the other entry (and its settings_reset).
+  - board: nice_nano//zmk
+    shield: urchin_dongle
     snippet: studio-rpc-usb-uart
     cmake-args: -DCONFIG_ZMK_STUDIO=y
+    artifact-name: urchin_dongle_nice_nano
+  - board: xiao_ble//zmk
+    shield: urchin_dongle
+    snippet: studio-rpc-usb-uart
+    cmake-args: -DCONFIG_ZMK_STUDIO=y
+    artifact-name: urchin_dongle_xiao_ble
+
+  - board: nice_nano//zmk
+    shield: settings_reset
+    artifact-name: settings_reset_nice_nano
   - board: xiao_ble//zmk
     shield: settings_reset
+    artifact-name: settings_reset_xiao_ble

@@ -1,85 +1,35 @@
-# eiga's zmk-config
+# Urchin with a dongle (ZMK)
 
-### Table of contents
-- Branches
-    - [Corne](#corne)
-    - [Charybdis](#charybdis)
-        - [Module documentation](#module-documentation)
-    - [TOTEM](#totem)
-- [Dongle Flashing](#dongle-flashing)
-- [ZMK Keymap Editor](#zmk-keymap-editor)
-- [Shops and Useful links](#shops-and-other-useful-links)
+ZMK config for the [Urchin](https://github.com/duckyb/urchin) 34-key split keyboard, set up the same
+way as the TOTEM config on the `master` branch: a third controller acts as a dongle.
 
-## Hello
+- **Dongle**: split central. Plugs into the computer (USB, or Bluetooth) and holds the keymap.
+- **Left and right halves**: peripherals. They only talk to the dongle.
 
-You probably reached this page by watching one of these [Ergo Split Keyb Videos](https://www.youtube.com/playlist?list=PL1E2ddJCbc13DvCGYXX9jVVX1BqNGKE5D).
+## Files
 
-This repository hosts zmk-configs as seen in the YouTube videos linked above.
+| Path | What it is |
+| --- | --- |
+| `build.yaml` | What GitHub Actions builds |
+| `config/urchin.keymap` | The keymap (ported from the TOTEM keymap) |
+| `config/urchin.conf` | Settings for all three parts |
+| `config/info.json` | Layout for the [Keymap Editor](https://nickcoutsos.github.io/keymap-editor/) |
+| `boards/shields/urchin/` | The keyboard definition: pins, matrix, layout, per-part settings |
 
-Additionally, this repository contains alternative configurations meant to be used with an extra controller acting as a dongle. Pease refer to the [Dongle Flashing](https://github.com/eigatech/zmk-config#dongle-flashing) chapter for instructions.
+The halves are built for a nice!nano v2 (or a pin-compatible nRF52840 clone). The dongle is built
+twice, for a nice!nano and for a Seeed XIAO BLE: flash the one that matches your dongle and delete
+the other entry from `build.yaml`.
 
-> [!NOTE]  
-> These configurations are meant to be used with builds that are identical to the ones featured in the videos, otherwise they should be used as reference only.
+## Flashing
 
-## Corne
+Download the `firmware` artifact from the latest run in the Actions tab. To flash a controller,
+plug it in, double-tap reset and copy the `.uf2` file onto the drive that appears.
 
-- [Corne](https://github.com/eigatech/zmk-config/tree/corne)
-- [Corne Dongle](https://github.com/eigatech/zmk-config/tree/corne-dongle)
+1. Dongle: `settings_reset_<board>.uf2`, then `urchin_dongle_<board>.uf2`
+2. Left half: `settings_reset_nice_nano.uf2`, then `urchin_left.uf2`
+3. Right half: `settings_reset_nice_nano.uf2`, then `urchin_right.uf2`
+4. Power all three, then reset both halves at the same time so they pair with the dongle.
 
-> [!NOTE]  
-> Shield is configured for an earlier revision of Pete Johanson's [Corne Ultralight PCB](https://github.com/petejohanson/crkbd/tree/board/corne-ultralight), with nice!view support.
+The settings reset is only needed the first time, or when the parts refuse to pair.
 
-## Charybdis
-
-- [Charybdis](https://github.com/eigatech/zmk-config/tree/charybdis-3.5)
-- [Charybdis Dongle](https://github.com/eigatech/zmk-config/tree/charybdis-dongle)
-
-### Module documentation
-
-- Charybdis
-    - [ZMK PMW3610 Driver](https://github.com/inorichi/zmk-pmw3610-driver)
-- Charybdis Dongle
-    - [ZMK Split Peripheral Input Relay](https://github.com/badjeff/zmk-split-peripheral-input-relay)
-    - [ZMK Input Behavior Listener](https://github.com/badjeff/zmk-input-behavior-listener)
-    - [ZMK PMW3610 Driver](https://github.com/badjeff/zmk-pmw3610-driver)
-
-> [!NOTE]  
-> Charybdis uses Inorichi's PMW3610 driver, while Charybdis Dongle leverages multiple modules written by badjeff.
-
-## TOTEM
-
-- [TOTEM](https://github.com/eigatech/zmk-config/tree/totem)
-- [TOTEM Dongle](https://github.com/eigatech/zmk-config/tree/totem-dongle)
-- [TOTEM Prospector](https://github.com/eigatech/zmk-config/tree/totem-prospector)
-
-## Dongle Flashing
-
-Dongle configs use Seeed Xiao Ble microcontrollers housed in a nifty 3D printed [case](https://www.printables.com/model/522586-seeed-xiao-ble-case).
-
-1. Turn all controllers off
-2. Flash the dongle controller with the **appropriate** `settings_reset` file.
-3. Flash the dongle controller with the `dongle` file.
-4. Flash the first half with the the `settings_reset` file.
-5. Flash the first half with the `left` or `right` files.
-6. Repeat steps 4 and 5 for the other half.
-
-> [!WARNING]  
-> When using both Nice!Nano and Seeed XIAO microcontrollers, make sure you are flashing them with the correct files!
-
-## ZMK Keymap Editor
-
-Nick Coutsos' [Keymap Editor](https://nickcoutsos.github.io/keymap-editor/) is a user-friendly, browser-based WYSIWYG app designed to make editing your keymap file easier. It supports conditional layers, behaviors, combo and macro editing, rotary encoders, and more.
-
-## Shops and other useful links
-
-Kits, Prebuilts, Parts:
-- [kbd.news](https://kbd.news/vendors) - mechanical keyboard vendors list
-- [42keebs.eu](http://42keebs.eu/) - diy kits, including Corne, switches and other parts
-- [keeb.supply](https://keeb.supply/) - diy kits and prebuilts, including TOTEM, tools and other parts
-- [splitkb.com](https://splitkb.com/) - diy kits, including Corne, switches, tools and other parts
-- [bastardkb.com](https://bastardkb.com/) - diy kits and prebuilts, including Charybdis (wired only w/ qmk)
-- [typeractive.xyz](https://typeractive.xyz/) - diy kits and prebuilts, including Corne w/ nice!views, switches, tools and other parts
-
-Documentation and guides:
-- [ZMK Firmware Documentation](https://zmk.dev/docs)
-- [Eren's Wireless Charybdis Mini Guide](https://github.com/erenatas/charybdis-wireless-3x6)
+Changing the keymap only requires reflashing the dongle.
